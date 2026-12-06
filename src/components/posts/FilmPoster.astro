@@ -1,0 +1,79 @@
+---
+import { withBase } from '@/lib/paths';
+
+interface Props {
+  title: string;
+  year: string;
+  credit: string;
+  poster: string;
+}
+const { title, year, credit, poster } = Astro.props;
+---
+
+<figure class="film-poster">
+  <div class="poster-image">
+    <img src={withBase(poster)} alt={`${title} poster`} loading="lazy" />
+  </div>
+  <figcaption>
+    <span class="film-title">{title}</span>
+    <span class="film-meta">
+      {credit} · {year}
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .film-poster {
+    width: min(100%, 260px);
+    margin: 1.5rem 0;
+  }
+  .poster-image {
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    box-shadow: 4px 4px 0 var(--ink);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  :global(.article-prose) .poster-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    .film-poster:hover .poster-image {
+      transform: translateY(-5px);
+      box-shadow: 7px 9px 0 var(--ink);
+    }
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-top: 0.8rem;
+    font-family: var(--heading);
+    line-height: 1.4;
+  }
+  .film-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .film-meta {
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .poster-image {
+      transition: none;
+    }
+    .film-poster:hover .poster-image {
+      transform: none;
+    }
+  }
+</style>
