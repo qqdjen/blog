@@ -6,7 +6,7 @@ export const SITE_URL = 'https://qqdjen.github.io';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/your-username';
 export const GITHUB_URL = 'https://github.com/qqdjen';
 // AGPL-3.0 section 13: point this at the repository that builds your deployed site.
-export const SOURCE_URL = 'https://github.com/qqdjen/blog';
+export const SOURCE_URL = 'https://github.com/qqdjen/qqdjen.github.io';
 export const BLOG_DESCRIPTION = 'Guides and notes for getting the most out of this theme';
 export const TAGS_DESCRIPTION = 'Posts grouped by tag';
 export const EXPERIENCE_DESCRIPTION = 'A short summary of where I have worked and what I have done.';
