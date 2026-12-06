@@ -30,7 +30,7 @@
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/starlight": "^0.43.2",
     "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.4.4",
+    "astro": "^7.4.14",
     "fuse.js": "^7.5.0",
     "tailwindcss": "^4.3.3"
   },
