@@ -1,6 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
+import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 
 const BLOG_DIRECTORY: string = process.env.USE_FIXTURE_POSTS ? './src/tests/fixtures/blog' : './src/content/blog';
 
@@ -18,4 +20,7 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const docs = defineCollection({ loader: docsLoader(), schema: docsSchema() });
+const i18n = defineCollection({ loader: i18nLoader(), schema: i18nSchema() });
+
+export const collections = { blog, docs, i18n };

@@ -48,10 +48,21 @@ function getDatePaletteFamily(): PaletteFamily {
   return activeSeason ?? 'neon';
 }
 
+function syncThemeColor(): void {
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!themeColorMeta) return;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (bg) themeColorMeta.content = bg;
+}
+
 export function applyPalette(): void {
   migrateLegacyPalette();
   localStorage.removeItem(PALETTE_CONFIG.themeStorageKey);
-  document.documentElement.setAttribute('data-palette', `${getDatePaletteFamily()}-${getMode()}`);
+  const root = document.documentElement;
+  const mode = getMode();
+  root.dataset.palette = `${getDatePaletteFamily()}-${mode}`;
+  if (root.hasAttribute('data-theme')) root.dataset.theme = mode;
+  syncThemeColor();
 }
 
 export function initializePalette(): void {

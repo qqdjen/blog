@@ -1,0 +1,640 @@
+@layer theme, base, starlight, components, utilities;
+
+/* ==========================================================================
+   Season × Neubrutalism Starlight Theme
+   Bridges all Starlight semantic tokens (--sl-*) to our seasonal palettes
+   and establishes a centered 3-column reading layout with hard borders and
+   zero-blur offset shadows.
+   ========================================================================== */
+
+:root:has(.book-frame),
+:root[data-theme]:has(.book-frame) {
+  --book-header-height: calc(3.85rem + 3px);
+  --sl-nav-height: var(--book-header-height);
+  --sl-mobile-toc-height: 0rem;
+  --sl-sidebar-width: 14rem;
+  --sl-sidebar-pad-x: 0.75rem;
+  --sl-content-width: var(--book-prose-max);
+  --sl-content-pad-x: 0rem;
+  --sl-main-pad: 0;
+
+  /* Typography */
+  --sl-font: var(--body);
+  --sl-font-mono: var(--mono);
+  --sl-line-height: 1.78;
+  --sl-line-height-headings: 1.15;
+
+  /* Core seasonal palette bridge */
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink);
+  --sl-color-gray-2: var(--ink-soft);
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: var(--muted-2);
+  --sl-color-gray-5: var(--line-strong);
+  --sl-color-gray-6: var(--line);
+  --sl-color-gray-7: var(--bg);
+  --sl-color-black: var(--bg-elevated);
+
+  --sl-color-accent-low: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated));
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--accent);
+
+  --sl-color-text: var(--ink);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--accent-ink);
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--bg);
+  --sl-color-bg-sidebar: var(--bg-elevated);
+  --sl-color-bg-inline-code: var(--bg);
+  --sl-color-bg-accent: var(--accent);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-shade: var(--border);
+  --sl-color-backdrop-overlay: color-mix(in srgb, var(--ink) 40%, transparent);
+
+  /* Seasonal semantic tones for Asides & Badges */
+  --sl-color-blue: var(--blue);
+  --sl-color-blue-high: var(--ink);
+  --sl-color-blue-low: color-mix(in srgb, var(--blue) 16%, var(--bg-elevated));
+
+  --sl-color-purple: var(--pink);
+  --sl-color-purple-high: var(--ink);
+  --sl-color-purple-low: color-mix(in srgb, var(--pink) 18%, var(--bg-elevated));
+
+  --sl-color-green: var(--green);
+  --sl-color-green-high: var(--ink);
+  --sl-color-green-low: color-mix(in srgb, var(--green) 16%, var(--bg-elevated));
+
+  --sl-color-orange: var(--yellow);
+  --sl-color-orange-high: var(--ink);
+  --sl-color-orange-low: color-mix(in srgb, var(--yellow) 18%, var(--bg-elevated));
+
+  --sl-color-red: var(--red);
+  --sl-color-red-high: var(--ink);
+  --sl-color-red-low: color-mix(in srgb, var(--red) 16%, var(--bg-elevated));
+
+  /* Zero-blur hard shadows */
+  --sl-shadow-sm: var(--nb-shadow-xs);
+  --sl-shadow-md: var(--nb-shadow-sm);
+  --sl-shadow-lg: var(--nb-shadow-md);
+}
+
+@layer components {
+  /* Frame: transparent so seasonal dot-grid breathes around the centered book */
+  .book-frame {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    background: transparent;
+  }
+
+  .book-header-slot {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .book-frame + footer {
+    position: relative;
+    z-index: 10;
+    background: var(--bg);
+  }
+
+  /* Centered container with generous left/right viewport breathing room */
+  .book-shell {
+    width: 100%;
+    max-width: var(--site-max);
+    margin-inline: auto;
+    padding: 1.5rem var(--gutter) 4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .book-main-column,
+  .book-two-column {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  /* Desktop medium: Left sidebar + centered sheet */
+  @media (min-width: 50rem) {
+    .book-shell {
+      padding-top: 2.25rem;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .book-shell:not([data-has-sidebar]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .book-sheet {
+      width: 100%;
+      max-width: var(--book-prose-max);
+      margin-inline: auto;
+    }
+  }
+
+  /* Desktop wide: Symmetric 3-column grid so the book sheet is dead-center */
+  @media (min-width: 72rem) {
+    .book-shell {
+      grid-template-columns: 216px minmax(0, 1fr) 216px;
+      gap: 1.75rem;
+    }
+
+    .book-main-column,
+    .book-two-column {
+      display: contents;
+    }
+
+    .book-sidebar-column {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .book-sheet {
+      grid-column: 2;
+      grid-row: 1;
+      width: 100%;
+      max-width: var(--book-prose-max);
+      justify-self: center;
+      margin-inline: 0;
+    }
+
+    .book-toc-column {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Left Chapters Sidebar
+     ------------------------------------------------------------------------ */
+  .book-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .book-chapters-toggle {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 0.9rem;
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    font-family: var(--heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: var(--nb-shadow-sm);
+    cursor: pointer;
+    transition:
+      translate 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .book-chapters-toggle:hover {
+    translate: 1px 1px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: var(--nb-shadow-xs);
+  }
+
+  .book-sidebar-pane {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* Mobile slide-in popover sheet */
+  @media (max-width: 49.999rem) {
+    .book-sidebar-pane:popover-open {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      width: min(20rem, 86vw);
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border-right: var(--nb-border-strong) solid var(--border);
+      box-shadow: 8px 0 0 0 var(--shadow);
+    }
+
+    .book-sidebar-pane::backdrop {
+      background: color-mix(in srgb, var(--ink) 40%, transparent);
+      backdrop-filter: blur(2px);
+    }
+
+    .book-sidebar-card {
+      padding: 1rem;
+    }
+
+    .book-sidebar-mobile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: var(--nb-border-w) solid var(--border);
+    }
+
+    .book-sidebar-mobile-title {
+      font-family: var(--heading);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .book-sidebar-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border: var(--nb-border-w) solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: var(--nb-shadow-xs);
+      cursor: pointer;
+    }
+  }
+
+  /* Desktop sticky sidebar card */
+  @media (min-width: 50rem) {
+    .book-mobile-bar,
+    .book-sidebar-mobile-head {
+      display: none;
+    }
+
+    .book-sidebar-column {
+      position: sticky;
+      top: calc(var(--book-header-height) + 1.5rem);
+      max-height: calc(100dvh - var(--book-header-height) - 3rem);
+    }
+
+    .book-sidebar-pane {
+      display: block;
+      position: static;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .book-sidebar-card {
+      max-height: calc(100dvh - var(--book-header-height) - 3rem);
+      overflow-y: auto;
+      padding: 1rem 0.9rem;
+      border: var(--nb-border-w) solid var(--border);
+      border-radius: var(--nb-radius);
+      background: var(--bg-elevated);
+      box-shadow: var(--nb-shadow-md);
+    }
+  }
+
+  /* Sidebar links & groups */
+  .book-sidebar-card .sidebar-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .book-sidebar-card .sidebar-content summary {
+    padding: 0.35rem 0.4rem;
+    margin-bottom: 0.35rem;
+    border-bottom: var(--nb-border-w) solid var(--border);
+    font-family: var(--heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .book-sidebar-card .sidebar-content summary .large {
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+  }
+
+  .book-sidebar-card .sidebar-content ul ul {
+    margin-top: 0.35rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .book-sidebar-card .sidebar-content ul ul li {
+    margin-inline-start: 0;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .book-sidebar-card .sidebar-content a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.45rem 0.65rem;
+    border: var(--nb-border-w) solid transparent;
+    border-radius: var(--nb-radius);
+    font-family: var(--heading);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      translate 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .book-sidebar-card .sidebar-content a:hover {
+    border-color: var(--border);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .book-sidebar-card .sidebar-content a[aria-current='page'],
+  .book-sidebar-card .sidebar-content a[aria-current='page']:hover {
+    border-color: var(--border);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    box-shadow: var(--nb-shadow-xs);
+  }
+
+  /* ------------------------------------------------------------------------
+     Center Book Reading Sheet
+     ------------------------------------------------------------------------ */
+  .book-sheet {
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--nb-shadow-lg);
+    padding: clamp(1.4rem, 3.5vw, 2.75rem);
+  }
+
+  .book-sheet main {
+    padding: 0;
+  }
+
+  .book-sheet .content-panel {
+    padding: 0;
+  }
+
+  .book-sheet .content-panel + .content-panel {
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+    border-top: var(--nb-border-strong) solid var(--border);
+  }
+
+  .book-sheet .sl-container {
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .book-sheet h1#_top {
+    margin: 0;
+    font-family: var(--heading);
+    font-size: clamp(2rem, 4vw, 2.9rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Heading anchor links: avoid Starlight's negative-margin overlap trick */
+  .book-sheet .sl-heading-wrapper > :first-child:not([hidden]) {
+    display: inline;
+    padding-inline-end: 0;
+  }
+
+  .book-sheet .sl-heading-wrapper > .sl-anchor-link {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 0.45rem;
+    vertical-align: middle;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .book-sheet .sl-heading-wrapper > .sl-anchor-link:hover,
+  .book-sheet .sl-heading-wrapper > .sl-anchor-link:focus-visible {
+    color: var(--accent);
+  }
+
+  .book-sheet .sl-heading-wrapper .sl-anchor-icon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .book-sheet .sl-heading-wrapper .sl-anchor-icon > svg {
+    display: block;
+    width: 0.72em;
+    height: 0.72em;
+    transform: none;
+    vertical-align: middle;
+  }
+
+  /* ------------------------------------------------------------------------
+     Right Table of Contents (Desktop sticky card + Mobile inline dropdown)
+     ------------------------------------------------------------------------ */
+  @media (min-width: 72rem) {
+    .book-toc-column {
+      position: sticky;
+      top: calc(var(--book-header-height) + 1.5rem);
+      max-height: calc(100dvh - var(--book-header-height) - 3rem);
+    }
+
+    .book-toc-column .right-sidebar-panel {
+      padding: 1rem 0.95rem;
+      border: var(--nb-border-w) solid var(--border);
+      border-radius: var(--nb-radius);
+      background: var(--bg-elevated);
+      box-shadow: var(--nb-shadow-sm);
+    }
+
+    .book-toc-column .right-sidebar-panel .sl-container {
+      width: auto;
+      max-width: none;
+    }
+
+    .book-toc-column .right-sidebar-panel h2 {
+      margin: 0 0 0.65rem;
+      padding-bottom: 0.45rem;
+      border-bottom: var(--nb-border-w) solid var(--border);
+      font-family: var(--heading);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .book-toc-column starlight-toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .book-toc-column starlight-toc a {
+      display: block;
+      padding: 0.3rem 0.55rem;
+      border-left: 3px solid transparent;
+      font-family: var(--body);
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: var(--muted);
+      transition:
+        border-color 120ms ease,
+        color 120ms ease,
+        background-color 120ms ease;
+    }
+
+    .book-toc-column starlight-toc a:hover {
+      color: var(--ink);
+    }
+
+    .book-toc-column starlight-toc a[aria-current='true'] {
+      border-left-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--ink);
+      font-weight: 700;
+    }
+  }
+
+  /* Inline mobile TOC inside flow (no awkward fixed bar overlapping content) */
+  .book-toc-column mobile-starlight-toc nav {
+    position: relative;
+    top: auto;
+    inset-inline: auto;
+    z-index: 15;
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--nb-shadow-sm);
+  }
+
+  .book-toc-column mobile-starlight-toc summary {
+    height: auto;
+    padding: 0.55rem 0.85rem;
+    border-bottom: 0;
+    font-family: var(--heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .book-toc-column mobile-starlight-toc .toggle {
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 0.35rem 0.65rem;
+  }
+
+  .book-toc-column mobile-starlight-toc .dropdown {
+    margin-top: 0;
+    border: 0;
+    border-top: var(--nb-border-w) solid var(--border);
+    background: var(--bg-elevated);
+    box-shadow: none;
+  }
+
+  /* ------------------------------------------------------------------------
+     Starlight Built-in Components in Neubrutalism Grammar
+     ------------------------------------------------------------------------ */
+  .book-sheet .starlight-aside {
+    margin: 1.6rem 0;
+    padding: 1rem 1.15rem;
+    border: var(--nb-border-w) solid var(--border);
+    border-left: 6px solid var(--sl-color-asides-border);
+    border-radius: var(--nb-radius);
+    box-shadow: var(--nb-shadow-sm);
+    color: var(--ink);
+  }
+
+  .book-sheet .starlight-aside__title {
+    font-family: var(--heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .book-sheet footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: var(--nb-border-w) solid var(--line-strong);
+    gap: 1rem;
+  }
+
+  .book-sheet footer .meta:not(:has(*)) {
+    display: none;
+  }
+
+  .book-sheet footer:not(:has(a)) {
+    display: none;
+  }
+
+  .book-sheet .pagination-links {
+    gap: 1rem;
+  }
+
+  .book-sheet .pagination-links a {
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg);
+    color: var(--muted);
+    box-shadow: var(--nb-shadow-sm);
+    font-family: var(--heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition:
+      translate 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .book-sheet .pagination-links a:hover {
+    translate: 2px 2px;
+    border-color: var(--border);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 1px 1px 0 0 var(--shadow);
+  }
+
+  .book-sheet .pagination-links .link-title {
+    font-family: var(--heading);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .book-sheet .pagination-links a:hover .link-title {
+    color: var(--accent-ink);
+  }
+
+  .book-sheet .sl-badge {
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    font-family: var(--mono);
+    font-weight: 700;
+    box-shadow: var(--nb-shadow-xs);
+  }
+}

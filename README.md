@@ -47,6 +47,22 @@ pnpm test:e2e      # Playwright E2E and screenshot tests
 > [!NOTE]
 > `pnpm install` also sets up a Husky pre-commit hook that runs `lint:check`, `format:check`, and `check`. Fix failures before committing.
 
+## Writing the book
+
+The book is powered by Starlight and lives at `/investing/`. Edit `src/content/docs/investing/index.md` for its opening page. To add a chapter, create a Markdown or MDX file in the same directory:
+
+```md
+---
+title: Chapter title
+sidebar:
+  order: 1
+---
+
+Your chapter text goes here.
+```
+
+The filename becomes the chapter URL, for example `first-chapter.md` becomes `/investing/first-chapter/`. Increase `sidebar.order` to arrange chapters; the sidebar and previous/next links are generated automatically.
+
 ## Seasonal theme
 
 The site switches palettes by date. Every family has a light and a dark variant, defined in `src/styles/palettes.css`:
@@ -146,7 +162,6 @@ Site-wide values (site name, author name, description, job title, site URL, the 
 - `src/components/header/index.astro` and `src/components/layout/Footer.astro`: navigation, header icons, footer
 - `src/pages/index.astro`: the home page heading and the intro card
 - `src/components/experience/` and `src/pages/experience/index.astro`: the experience page. Each job is one component built on `ExperienceEntry.astro`. Rename, edit, or add components, then list them in `src/components/experience/index.astro`
-- `src/components/projects/` and `src/lib/projects.ts`: the projects page. Edit the `projects` array in `index.astro` (name, description, technologies, and a `links` array of `{ kind, url }`, with an optional `isCooking` flag), add link kinds in `src/lib/projects.ts`, and update the matching body in `src/lib/search.ts`
 - `src/lib/search.ts`: the search entries for the static pages (home, blog, tags, experience, projects). Their descriptions come from `site.ts`, but the home, experience, and projects bodies are plain text, so update them when you change those pages
 - `public/favicon.svg`: the tab icon, a static file that doesn't follow `SITE_NAME`, so replace it with your own
 - `src/lib/palette.ts`: the seasonal palette logic and its config (storage keys, season dates); see [Seasonal theme](#seasonal-theme)

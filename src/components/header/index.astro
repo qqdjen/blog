@@ -7,6 +7,12 @@ import { GITHUB_URL, SITE_NAME } from '@/lib/site';
 import BrandLogo from './BrandLogo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+  embedded?: boolean;
+}
+
+const { embedded = false } = Astro.props;
+const HeaderContainer = embedded ? 'div' : 'header';
 const currentPath = withoutBase(Astro.url.pathname);
 const navMenuItems = [
   {
@@ -20,9 +26,9 @@ const navMenuItems = [
     current: currentPath.startsWith('/blog') || currentPath.startsWith('/tags'),
   },
   {
-    href: withBase('/projects/'),
-    title: 'Projects',
-    current: currentPath === '/projects/',
+    href: withBase('/investing/'),
+    title: 'Investing',
+    current: currentPath === '/investing' || currentPath.startsWith('/investing/'),
   },
   {
     href: withBase('/about/'),
@@ -32,7 +38,11 @@ const navMenuItems = [
 ];
 ---
 
-<header class="sticky top-0 z-20 border-b-5 border-ink bg-bg" transition:name="site-header" transition:animate="none">
+<HeaderContainer
+  class="site-header sticky top-0 z-30 border-b-[3px] border-border bg-bg"
+  transition:name="site-header"
+  transition:animate="none"
+>
   <nav class="nav" aria-label="Primary navigation">
     <a class="brand" href={withBase('/')} aria-label={SITE_NAME}>
       <BrandLogo />
@@ -61,7 +71,7 @@ const navMenuItems = [
       <ThemeToggle />
     </div>
 
-    <details class="hidden max-[860px]:flex">
+    <details class="nav-mobile-menu hidden max-[860px]:flex" id="mobile-nav-menu">
       <summary class="nav-menu-button" aria-label="Open navigation">
         <span></span>
         <span></span>
@@ -78,23 +88,67 @@ const navMenuItems = [
       </div>
     </details>
   </nav>
-</header>
+</HeaderContainer>
+
+<script>
+  let navController: AbortController | undefined;
+
+  function initMobileNav(): void {
+    navController?.abort();
+    navController = new AbortController();
+    const { signal } = navController;
+
+    const menu = document.getElementById('mobile-nav-menu') as HTMLDetailsElement | null;
+    if (!menu) return;
+
+    const closeMenu = (): void => {
+      menu.open = false;
+    };
+
+    document.addEventListener(
+      'click',
+      (event: MouseEvent): void => {
+        if (menu.open && !menu.contains(event.target as Node)) {
+          closeMenu();
+        }
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'keydown',
+      (event: KeyboardEvent): void => {
+        if (event.key === 'Escape' && menu.open) {
+          closeMenu();
+        }
+      },
+      { signal },
+    );
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu, { signal });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initMobileNav);
+</script>
 
 <style>
   @reference "@/styles/global.css";
 
   .nav {
-    @apply relative mx-auto flex max-w-(--max) items-center justify-between gap-4 px-5 py-[0.85rem];
-    @apply max-sm:gap-2 max-sm:px-4;
+    @apply relative mx-auto flex max-w-(--site-max) items-center justify-between gap-4 px-(--gutter) py-[0.8rem];
+    @apply max-sm:gap-2;
+    line-height: 1.5;
   }
 
   .brand {
-    @apply inline-flex items-center gap-[0.95rem] font-heading text-[1.3rem] font-bold tracking-[-0.02em] text-ink;
+    @apply inline-flex items-center gap-[0.85rem] font-heading text-[1.25rem] font-bold tracking-[-0.02em] text-ink;
     @apply max-sm:gap-[0.6rem] max-sm:text-[1.1rem];
   }
 
   .nav-links {
-    @apply flex items-center gap-5 font-heading font-semibold text-[1rem] text-ink max-[860px]:hidden;
+    @apply flex items-center gap-6 font-heading font-semibold text-[0.98rem] text-ink max-[860px]:hidden;
   }
 
   .nav-links a:hover,
@@ -103,8 +157,8 @@ const navMenuItems = [
   }
 
   .nav-menu-button {
-    @apply inline-flex size-[2.1rem] list-none flex-col items-center justify-center gap-[0.22rem];
-    @apply rounded-none border-2 border-ink bg-bg-elevated text-ink shadow-[3px_3px_0_0_var(--ink)];
+    @apply inline-flex size-[2.15rem] cursor-pointer list-none flex-col items-center justify-center gap-[0.22rem];
+    @apply rounded-none border-2 border-border bg-bg-elevated text-ink shadow-[3px_3px_0_0_var(--shadow)];
     @apply transition-[translate,box-shadow,background-color,color] duration-120 ease-[ease];
   }
 
@@ -120,27 +174,27 @@ const navMenuItems = [
   }
 
   .nav-menu-panel {
-    @apply absolute top-[calc(100%_+_0.5rem)] right-5 z-30 grid min-w-[min(18rem,calc(100vw-2rem))] p-[0.35rem];
-    @apply rounded-none border-2 border-ink bg-bg-elevated shadow-[4px_4px_0_0_var(--ink)];
+    @apply absolute top-[calc(100%_+_0.55rem)] right-(--gutter) z-40 grid min-w-[min(17rem,calc(100vw-2rem))] gap-1 p-2;
+    @apply rounded-none border-2 border-border bg-bg-elevated shadow-[4px_4px_0_0_var(--shadow)];
   }
 
   .nav-menu-panel a {
-    @apply rounded-none px-[0.7rem] py-[0.62rem] font-heading text-[0.9rem] font-semibold text-ink;
+    @apply rounded-none border-2 border-transparent px-[0.75rem] py-[0.55rem] font-heading text-[0.92rem] font-bold text-ink;
   }
 
   .nav-menu-panel a:hover,
   .nav-menu-panel a[aria-current='page'] {
-    @apply bg-accent text-bg;
+    @apply border-border bg-accent text-accent-ink;
   }
 
   .nav-icon-link {
-    @apply inline-flex size-[2.1rem] items-center justify-center rounded-none border-2 border-ink bg-bg-elevated text-ink;
-    @apply shadow-[3px_3px_0_0_var(--ink)] transition-[translate,box-shadow,background-color,color] duration-120 ease-[ease];
+    @apply inline-flex size-[2.15rem] cursor-pointer items-center justify-center rounded-none border-2 border-border bg-bg-elevated text-ink;
+    @apply shadow-[3px_3px_0_0_var(--shadow)] transition-[translate,box-shadow,background-color,color] duration-120 ease-[ease];
   }
 
   .nav-menu-button:hover,
   [open] > .nav-menu-button,
   .nav-icon-link:hover {
-    @apply translate-x-[1px] translate-y-[1px] shadow-[2px_2px_0_0_var(--ink)];
+    @apply translate-x-[1px] translate-y-[1px] bg-accent text-accent-ink shadow-[2px_2px_0_0_var(--shadow)];
   }
 </style>

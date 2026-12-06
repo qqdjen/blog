@@ -5,42 +5,61 @@ interface Props extends HTMLAttributes<'a'> {
   href: string;
   /** `primary` is filled with the accent color, `secondary` is outlined on the card background. */
   variant?: 'primary' | 'secondary';
+  size?: 'sm' | 'md';
 }
 
-const { variant = 'primary', class: className, ...rest } = Astro.props;
+const { variant = 'primary', size = 'md', class: className, ...rest } = Astro.props;
 
 const baseClasses = [
   'inline-flex',
-  'min-h-12',
   'items-center',
   'justify-center',
   'gap-2',
   'rounded-none',
   'border-2',
-  'border-ink',
-  'px-6',
-  'py-3',
+  'border-border',
   'font-heading',
-  'text-base',
   'font-bold',
-  'shadow-[4px_4px_0_0_var(--ink)]',
-  'transition-[translate,box-shadow]',
+  'transition-[translate,box-shadow,background-color,color]',
   'duration-120',
   'ease-[ease]',
-  'hover:translate-x-[2px]',
-  'hover:translate-y-[2px]',
-  'hover:shadow-[2px_2px_0_0_var(--ink)]',
-  'active:translate-x-[4px]',
-  'active:translate-y-[4px]',
-  'active:shadow-none',
 ];
 
+const sizeClasses = {
+  sm: [
+    'min-h-10',
+    'px-4',
+    'py-2',
+    'text-[0.9rem]',
+    'shadow-[3px_3px_0_0_var(--shadow)]',
+    'hover:translate-x-[1px]',
+    'hover:translate-y-[1px]',
+    'hover:shadow-[2px_2px_0_0_var(--shadow)]',
+    'active:translate-x-[3px]',
+    'active:translate-y-[3px]',
+    'active:shadow-none',
+  ],
+  md: [
+    'min-h-12',
+    'px-6',
+    'py-3',
+    'text-base',
+    'shadow-[4px_4px_0_0_var(--shadow)]',
+    'hover:translate-x-[2px]',
+    'hover:translate-y-[2px]',
+    'hover:shadow-[2px_2px_0_0_var(--shadow)]',
+    'active:translate-x-[4px]',
+    'active:translate-y-[4px]',
+    'active:shadow-none',
+  ],
+};
+
 const variantClasses = {
-  primary: ['bg-accent', 'text-bg'],
-  secondary: ['bg-bg-elevated', 'text-ink'],
+  primary: ['bg-accent', 'text-accent-ink', 'hover:text-accent-ink'],
+  secondary: ['bg-bg-elevated', 'text-ink', 'hover:bg-accent', 'hover:text-accent-ink'],
 };
 ---
 
-<a class:list={[baseClasses, variantClasses[variant], className]} {...rest}>
+<a class:list={[baseClasses, sizeClasses[size], variantClasses[variant], className]} {...rest}>
   <slot />
 </a>

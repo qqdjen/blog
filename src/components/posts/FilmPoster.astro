@@ -30,8 +30,9 @@ const { title, year, credit, poster } = Astro.props;
   .poster-image {
     aspect-ratio: 2 / 3;
     overflow: hidden;
+    border: 2px solid var(--border);
     background: var(--bg-elevated);
-    box-shadow: 4px 4px 0 var(--ink);
+    box-shadow: 4px 4px 0 var(--shadow);
     transition:
       transform 0.25s ease,
       box-shadow 0.25s ease;
@@ -48,7 +49,7 @@ const { title, year, credit, poster } = Astro.props;
   @media (hover: hover) {
     .film-poster:hover .poster-image {
       transform: translateY(-5px);
-      box-shadow: 7px 9px 0 var(--ink);
+      box-shadow: 7px 9px 0 var(--shadow);
     }
   }
   figcaption {

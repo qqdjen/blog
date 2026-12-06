@@ -23,8 +23,8 @@ const description = 'The color palette behind this site, in light and dark.';
           <h2 class="m-0 mb-4 font-heading text-[1.3rem] font-bold text-ink">{group.title}</h2>
           <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {group.tokens.map((token) => (
-              <div class="border-2 border-ink bg-bg-elevated shadow-[4px_4px_0_0_var(--ink)]">
-                <div class="h-20 border-b-2 border-ink" style={`background-color: var(--${token})`} />
+              <div class="border-2 border-border bg-bg-elevated shadow-[4px_4px_0_0_var(--shadow)]">
+                <div class="h-20 border-b-2 border-border" style={`background-color: var(--${token})`} />
                 <div class="p-3">
                   <p class="m-0 font-mono text-[0.8rem] font-bold text-ink">--{token}</p>
                   <p class="m-0 mt-1 font-mono text-[0.75rem] text-muted" data-color-value={token}>

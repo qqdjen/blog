@@ -1,0 +1,107 @@
+---
+import Icon from '@/components/common/Icon.astro';
+import SiteBottom from '@/components/layout/SiteBottom.astro';
+import { getIcon } from '@/lib/icons';
+
+const { hasSidebar, toc } = Astro.locals.starlightRoute;
+---
+
+<div class="book-frame">
+  <header class="book-header-slot">
+    <slot name="header" />
+  </header>
+
+  <div class="book-shell" data-has-sidebar={hasSidebar ? '' : undefined} data-has-toc={toc ? '' : undefined}>
+    {hasSidebar && (
+      <nav class="book-sidebar-column print:hidden" aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
+        <div class="book-mobile-bar">
+          <button
+            type="button"
+            class="book-chapters-toggle"
+            popovertarget="starlight__sidebar"
+            aria-label={Astro.locals.t('menuButton.accessibleLabel')}
+          >
+            <Icon icon={getIcon('list')} class="size-4" />
+            <span>{Astro.locals.t('menuButton.accessibleLabel')}</span>
+          </button>
+        </div>
+
+        <sl-sidebar-pane popover="" id="starlight__sidebar" class="book-sidebar-pane">
+          <div class="book-sidebar-card">
+            <div class="book-sidebar-mobile-head">
+              <span class="book-sidebar-mobile-title">{Astro.locals.t('menuButton.accessibleLabel')}</span>
+              <button
+                type="button"
+                class="book-sidebar-close"
+                popovertarget="starlight__sidebar"
+                popovertargetaction="hide"
+                aria-label="Close chapters"
+              >
+                ✕
+              </button>
+            </div>
+            <div class="sidebar-content">
+              <slot name="sidebar" />
+            </div>
+          </div>
+        </sl-sidebar-pane>
+      </nav>
+    )}
+
+    <div class="book-main-column">
+      <slot />
+    </div>
+  </div>
+</div>
+<SiteBottom />
+
+<script>
+  class BookSidebarPane extends HTMLElement {
+    constructor() {
+      super();
+
+      const desktopMediaQuery = matchMedia('(min-width: 50rem)');
+
+      const resetPopoverAttribute = () => {
+        this.popover = desktopMediaQuery.matches ? null : 'auto';
+      };
+      resetPopoverAttribute();
+      desktopMediaQuery.addEventListener('change', resetPopoverAttribute);
+
+      this.addEventListener('toggle', (event) => {
+        const toggleEvent = event as ToggleEvent;
+        const isOpen = toggleEvent.newState === 'open';
+        document.querySelectorAll<HTMLElement>('.book-main-column, .sl-skip-link').forEach((el) => {
+          el.toggleAttribute('inert', isOpen);
+        });
+      });
+
+      this.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement | null;
+        if (!desktopMediaQuery.matches && target?.closest('a[href]')) {
+          this.hidePopover();
+        }
+      });
+    }
+  }
+
+  if (!customElements.get('sl-sidebar-pane')) {
+    customElements.define('sl-sidebar-pane', BookSidebarPane);
+  }
+
+  let headerObserver: ResizeObserver | undefined;
+
+  document.addEventListener('astro:page-load', () => {
+    const header = document.querySelector('.book-frame .site-header');
+    if (!header) return;
+
+    const syncHeight = () => {
+      document.documentElement.style.setProperty('--book-header-height', `${header.getBoundingClientRect().height}px`);
+    };
+    syncHeight();
+    headerObserver = new ResizeObserver(syncHeight);
+    headerObserver.observe(header);
+  });
+
+  document.addEventListener('astro:before-swap', () => headerObserver?.disconnect());
+</script>

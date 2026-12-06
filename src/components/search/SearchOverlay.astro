@@ -310,9 +310,9 @@ import { getIcon } from '@/lib/icons';
     gap: 0.6rem;
     margin: 0.9rem 0.9rem 0;
     padding: 0.55rem 0.8rem;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border);
     background: var(--bg);
-    box-shadow: 3px 3px 0 0 var(--ink);
+    box-shadow: var(--nb-shadow-sm);
     color: var(--ink);
   }
 
@@ -373,9 +373,9 @@ import { getIcon } from '@/lib/icons';
   .search-result {
     display: block;
     padding: 0.65rem 0.85rem;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--border);
     background: var(--bg-elevated);
-    box-shadow: 3px 3px 0 0 var(--ink);
+    box-shadow: var(--nb-shadow-sm);
     color: var(--ink);
     text-decoration: none;
     transition:
@@ -390,8 +390,8 @@ import { getIcon } from '@/lib/icons';
     outline: none;
     translate: 1px 1px;
     background: var(--accent);
-    box-shadow: 2px 2px 0 0 var(--ink);
-    color: var(--bg);
+    box-shadow: var(--nb-shadow-xs);
+    color: var(--accent-ink);
   }
 
   .search-result-title {
@@ -413,7 +413,7 @@ import { getIcon } from '@/lib/icons';
   .search-result:hover .search-result-excerpt,
   .search-result:focus-visible .search-result-excerpt,
   .search-result[aria-selected='true'] .search-result-excerpt {
-    color: var(--bg);
+    color: var(--accent-ink);
   }
 
   .search-result mark {

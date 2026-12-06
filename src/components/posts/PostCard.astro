@@ -22,9 +22,9 @@ const tags = post.data.tags.filter((tag) => slugifyTag(tag) !== '');
         class:list={[
           'm-0',
           'text-[clamp(1.45rem,3vw,2.05rem)]',
-          'leading-none',
+          'leading-[1.1]',
           'font-bold',
-          'tracking-[0.005em]',
+          'tracking-[-0.015em]',
           'text-ink',
           'transition-colors',
           'duration-160',
@@ -39,22 +39,20 @@ const tags = post.data.tags.filter((tag) => slugifyTag(tag) !== '');
           class:list={[
             'inline-flex',
             'border-2',
-            'border-ink',
-            'font-heading',
-            'text-[0.95rem]',
+            'border-border',
+            'font-mono',
+            'text-[0.82rem]',
             'leading-none',
             'font-bold',
-            'tracking-[0.04em]',
-            'shadow-[3px_3px_0_0_var(--ink)]',
+            'tracking-[0.03em]',
+            'shadow-[3px_3px_0_0_var(--shadow)]',
           ]}
         >
-          <span class="bg-bg px-3 py-1 text-ink">{formatPostDate(post.data.date)}</span>
-          {latest && <span class="border-l-2 border-ink bg-accent px-3 py-1 text-bg">latest</span>}
+          <span class="bg-bg px-3 py-1.5 text-ink">{formatPostDate(post.data.date)}</span>
+          {latest && <span class="border-l-2 border-border bg-accent px-3 py-1.5 text-accent-ink">latest</span>}
         </span>
       </div>
-      <p class:list={['mt-4', 'leading-[1.55]', 'text-[color-mix(in_srgb,var(--ink)_62%,var(--muted))]']}>
-        {post.data.description}
-      </p>
+      <p class="mt-4 leading-[1.6] text-ink-soft">{post.data.description}</p>
     </div>
   </a>
   {tags.length > 0 && (

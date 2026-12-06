@@ -1,0 +1,272 @@
+---
+import Icon from '@/components/common/Icon.astro';
+import { getIcon } from '@/lib/icons';
+import { withBase } from '@/lib/paths';
+
+export interface BookDownload {
+  /** Short button label, e.g. '中文' or 'EN'. */
+  label: string;
+  /** Public asset path, e.g. '/assets/books/the-snowball-en.epub'. */
+  href: string;
+  /** Optional download filename suggested to the browser. */
+  filename?: string;
+  /** Optional file format badge, defaults to 'EPUB'. */
+  format?: string;
+  /** Optional human-readable size, e.g. '7.1 MB'. */
+  size?: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  author: string;
+  year?: string;
+  cover: string;
+  /** Use `'contain'` for non-2:3 covers (e.g. square hardcovers) to prevent edge cropping. */
+  coverFit?: 'cover' | 'contain';
+  /** Optional backdrop color when `coverFit="contain"`. */
+  coverBg?: string;
+  downloads: BookDownload[];
+}
+
+const { title, subtitle, author, year, cover, coverFit = 'cover', coverBg, downloads } = Astro.props;
+---
+
+<article class="book-card not-content">
+  <div class="book-cover-frame" style={coverBg ? `background-color: ${coverBg}` : undefined}>
+    <img
+      src={withBase(cover)}
+      alt={`${title} book cover`}
+      class:list={[coverFit === 'contain' && 'is-contained']}
+      loading="lazy"
+      decoding="async"
+    />
+    <span class="book-spine" aria-hidden="true"></span>
+  </div>
+
+  <div class="book-body">
+    <div class="book-meta-block">
+      <h3 class="book-title">{title}</h3>
+      {subtitle && <p class="book-subtitle">{subtitle}</p>}
+      <p class="book-author">
+        <span>{author}</span>
+        {year && <span class="book-year">· {year}</span>}
+      </p>
+    </div>
+
+    {downloads.length > 0 && (
+      <div class="book-downloads" aria-label={`Download ${title}`}>
+        {downloads.map((item) => {
+          const format = item.format ?? 'EPUB';
+          const tooltip = item.size
+            ? `Download ${item.label} ${format} (${item.size})`
+            : `Download ${item.label} ${format}`;
+          return (
+            <a
+              class="book-dl-btn"
+              href={withBase(item.href)}
+              download={item.filename ?? ''}
+              title={tooltip}
+              aria-label={tooltip}
+            >
+              <span class="book-dl-main">
+                <Icon icon={getIcon('download')} class="book-dl-icon" />
+                <span class="book-dl-lang">{item.label}</span>
+              </span>
+              <span class="book-dl-meta">{item.size ?? format}</span>
+            </a>
+          );
+        })}
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .book-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg);
+    box-shadow: 5px 5px 0 0 var(--shadow);
+    transition:
+      translate 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .book-card:hover {
+    translate: -2px -2px;
+    box-shadow: 7px 7px 0 0 var(--shadow);
+  }
+
+  .book-cover-frame {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-bottom: var(--nb-border-w) solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .book-cover-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 260ms ease;
+  }
+
+  .book-cover-frame img.is-contained {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .book-card:hover .book-cover-frame img {
+    transform: scale(1.03);
+  }
+
+  /* Subtle physical book-spine groove on the left edge */
+  .book-spine {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 12px;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.28) 0%,
+      rgba(255, 255, 255, 0.22) 35%,
+      rgba(0, 0, 0, 0.14) 55%,
+      transparent 100%
+    );
+  }
+
+  .book-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0.9rem 0.85rem 0.85rem;
+  }
+
+  .book-meta-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  .book-title {
+    margin: 0 !important;
+    font-family: var(--heading);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .book-subtitle {
+    margin: 0 !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  .book-author {
+    margin: 0.15rem 0 0 !important;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .book-year {
+    opacity: 0.85;
+  }
+
+  .book-downloads {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    gap: 0.45rem;
+    padding-top: 0.7rem;
+    border-top: var(--nb-border-w) dashed var(--line-strong);
+  }
+
+  .book-dl-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    padding: 0.42rem 0.4rem;
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg-elevated);
+    color: var(--ink) !important;
+    text-decoration: none !important;
+    box-shadow: var(--nb-shadow-xs);
+    transition:
+      translate 120ms ease,
+      box-shadow 120ms ease,
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .book-dl-btn:hover,
+  .book-dl-btn:focus-visible {
+    outline: none;
+    translate: 1px 1px;
+    background: var(--accent) !important;
+    color: var(--accent-ink) !important;
+    box-shadow: 1px 1px 0 0 var(--shadow);
+  }
+
+  .book-dl-btn:active {
+    translate: 2px 2px;
+    box-shadow: none;
+  }
+
+  .book-dl-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .book-dl-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .book-dl-meta {
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.1;
+    opacity: 0.78;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book-card,
+    .book-cover-frame img,
+    .book-dl-btn {
+      transition: none;
+    }
+
+    .book-card:hover,
+    .book-card:hover .book-cover-frame img {
+      translate: none;
+      transform: none;
+    }
+  }
+</style>

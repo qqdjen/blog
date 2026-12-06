@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
-import { SITE_URL } from './src/lib/site.ts';
+import starlight from '@astrojs/starlight';
+import { SITE_NAME, SITE_URL } from './src/lib/site.ts';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -18,7 +19,25 @@ export default defineConfig({
     shikiConfig: { theme: 'css-variables' },
   },
 
-  integrations: [sitemap(), mdx()],
+  integrations: [
+    sitemap(),
+    mdx(),
+    starlight({
+      title: SITE_NAME,
+      disable404Route: true,
+      pagefind: false,
+      expressiveCode: false,
+      titleDelimiter: '-',
+      components: {
+        Header: './src/components/book/BookHeader.astro',
+        PageFrame: './src/components/book/BookFrame.astro',
+        TwoColumnContent: './src/components/book/BookTwoColumn.astro',
+        ThemeProvider: './src/components/layout/SiteRuntime.astro',
+      },
+      customCss: ['./src/components/book/book.css'],
+      sidebar: [{ label: 'Chapters', items: [{ autogenerate: { directory: 'investing' } }] }],
+    }),
+  ],
 
   vite: {
     plugins: [tailwindcss()],

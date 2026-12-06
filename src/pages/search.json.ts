@@ -4,7 +4,7 @@ import { postSlug } from '@/lib/posts';
 import { PAGE_SEARCH_ENTRIES, type SearchEntry } from '@/lib/search';
 
 export async function GET(): Promise<Response> {
-  const posts = await getCollection('blog');
+  const [posts, chapters] = await Promise.all([getCollection('blog'), getCollection('docs')]);
   const postEntries: SearchEntry[] = posts
     .filter((post) => !post.data.draft)
     .map((post) => ({
@@ -15,7 +15,17 @@ export async function GET(): Promise<Response> {
       url: `/blog/${postSlug(post)}/`,
     }));
 
-  const entries: SearchEntry[] = [...PAGE_SEARCH_ENTRIES, ...postEntries].map((entry) => ({
+  const bookEntries: SearchEntry[] = chapters
+    .filter(({ id, data }) => !data.draft && (id === 'investing' || id.startsWith('investing/')))
+    .map(({ id, data, body }) => ({
+      title: data.title,
+      description: data.description ?? '',
+      tags: ['book', 'investing'],
+      body: body ?? '',
+      url: `/${id.replace(/\/index$/, '').normalize()}/`,
+    }));
+
+  const entries: SearchEntry[] = [...PAGE_SEARCH_ENTRIES, ...postEntries, ...bookEntries].map((entry) => ({
     ...entry,
     url: withBase(entry.url),
   }));

@@ -17,7 +17,7 @@ const linkClasses: string[] = ['[&_a]:text-accent', ...ANIMATED_UNDERLINE_CLASSE
 ---
 
 <Card as="article">
-  <h2 class:list={['m-0 text-[1.5em] leading-[1.2] font-bold tracking-[0.005em]', ...linkClasses]}>
+  <h2 class:list={['m-0 text-[1.45rem] leading-[1.2] font-bold tracking-[-0.01em]', ...linkClasses]}>
     {role},{' '}
     {organization.url ? (
       <a href={organization.url} target="_blank" rel="noopener">
@@ -32,16 +32,16 @@ const linkClasses: string[] = ['[&_a]:text-accent', ...ANIMATED_UNDERLINE_CLASSE
       'mt-3',
       'inline-block',
       'border-2',
-      'border-ink',
+      'border-border',
       'bg-accent',
       'px-3',
       'py-1',
-      'font-heading',
-      'text-[0.8rem]',
+      'font-mono',
+      'text-[0.78rem]',
       'leading-none',
       'font-bold',
-      'text-bg',
-      'shadow-[2px_2px_0_0_var(--ink)]',
+      'text-accent-ink',
+      'shadow-[2px_2px_0_0_var(--shadow)]',
     ]}
   >
     {dates}
