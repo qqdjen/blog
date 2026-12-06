@@ -1,3 +1,3 @@
 import { defineScreenshotTests } from './support';
 
-defineScreenshotTests('experience', '/experience/');
+defineScreenshotTests('experience', '/about/');

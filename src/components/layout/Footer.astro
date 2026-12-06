@@ -1,5 +1,6 @@
 ---
 import { SITE_NAME, SOURCE_URL } from '@/lib/site';
+import { withBase } from '@/lib/paths';
 
 const fullYear = new Date().getFullYear();
 ---
@@ -26,4 +27,7 @@ const fullYear = new Date().getFullYear();
       {SITE_NAME}
     </a>
   </span>
+  <a href={withBase('/rss.xml')} class="underline underline-offset-4" aria-label="RSS feed">
+    RSS
+  </a>
 </footer>

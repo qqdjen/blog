@@ -37,11 +37,11 @@ export const PAGE_SEARCH_ENTRIES: SearchEntry[] = [
     url: '/tags/',
   },
   {
-    title: 'Experience',
+    title: 'About',
     description: EXPERIENCE_DESCRIPTION,
     tags: ['career', 'resume', 'work'],
     body: "Lead Engineer at Acme Corp (January 2023 to present): leads a small team that maintains the company's flagship platform, from planning the roadmap to reviewing pull requests, and shipped a staged migration to a modern frontend stack with no downtime. Software Engineer at Globex Industries (June 2019 to December 2022): built and maintained REST APIs and internal tools, wrote tests first, and automated the release process. Junior Developer at Initech (July 2017 to May 2019): fixed bugs, wrote small features for a customer-facing web application, and documented onboarding for new teammates.",
-    url: '/experience/',
+    url: '/about/',
   },
   {
     title: 'Projects',

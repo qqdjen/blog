@@ -20,14 +20,14 @@ const navMenuItems = [
     current: currentPath.startsWith('/blog') || currentPath.startsWith('/tags'),
   },
   {
-    href: withBase('/experience/'),
-    title: 'Experience',
-    current: currentPath === '/experience/',
-  },
-  {
     href: withBase('/projects/'),
     title: 'Projects',
     current: currentPath === '/projects/',
+  },
+  {
+    href: withBase('/about/'),
+    title: 'About',
+    current: currentPath === '/about/',
   },
 ];
 ---
@@ -56,9 +56,6 @@ const navMenuItems = [
         </button>
         <a class="nav-icon-link" href={GITHUB_URL} aria-label="GitHub" target="_blank" rel="noopener">
           <Icon icon={getIcon('brand-github')} />
-        </a>
-        <a class="nav-icon-link" href={withBase('/rss.xml')} aria-label="RSS feed">
-          <Icon icon={getIcon('rss')} />
         </a>
       </div>
       <ThemeToggle />
