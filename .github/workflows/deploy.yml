@@ -1,8 +1,8 @@
-name: Deploy demo
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -22,14 +22,14 @@ env:
 jobs:
   build:
     name: build
-    # Remove this line to deploy your own copy (and enable Pages with the "GitHub Actions" source).
-    if: github.repository == 'nicomiguelino/astro-seasons'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v7
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+        with:
+          package-manager: npm@11
 
   deploy:
     name: deploy
