@@ -14,7 +14,7 @@ import Sunlight from '@/components/effects/Sunlight.astro';
 import portrait from '@/assets/home/portrait.jpg';
 import { getIcon } from '@/lib/icons';
 import { withBase } from '@/lib/paths';
-import { AUTHOR_NAME, GITHUB_URL, JOB_TITLE, LINKEDIN_URL, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { AUTHOR_NAME, GITHUB_URL, JOB_TITLE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 const personSchema = JSON.stringify({
   '@context': 'https://schema.org',
@@ -22,7 +22,7 @@ const personSchema = JSON.stringify({
   name: AUTHOR_NAME,
   jobTitle: JOB_TITLE,
   url: new URL(withBase('/'), Astro.site).toString(),
-  sameAs: [GITHUB_URL, LINKEDIN_URL],
+  sameAs: [GITHUB_URL],
 }).replace(/</g, '\\u003c');
 
 const highlights = [

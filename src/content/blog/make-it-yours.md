@@ -30,7 +30,7 @@ The site picks a palette from the visitor's local date, and nothing needs rebuil
 3. Spring runs from March 20 to June 20.
 4. Summer runs from June 21 to September 21.
 
-There is also a **neon** palette that isn't tied to a date. Visitors can pick any of them from the theme picker in the navbar, and the choice is remembered.
+The season is selected automatically, while visitors can still choose light or dark mode.
 
 ## Change the colors
 

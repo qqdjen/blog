@@ -3,9 +3,8 @@ import Icon from '@/components/common/Icon.astro';
 import { getIcon } from '@/lib/icons';
 import { ANIMATED_UNDERLINE_CLASSES } from '@/lib/animatedUnderline';
 import { withBase, withoutBase } from '@/lib/paths';
-import { GITHUB_URL, LINKEDIN_URL, SITE_NAME } from '@/lib/site';
+import { GITHUB_URL, SITE_NAME } from '@/lib/site';
 import BrandLogo from './BrandLogo.astro';
-import ThemePicker from './ThemePicker.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const currentPath = withoutBase(Astro.url.pathname);
@@ -30,15 +29,10 @@ const navMenuItems = [
     title: 'Projects',
     current: currentPath === '/projects/',
   },
-  {
-    href: withBase('/colors/'),
-    title: 'Colors',
-    current: currentPath.startsWith('/colors'),
-  },
 ];
 ---
 
-<header class="sticky top-0 z-20 border-b-5 border-ink bg-bg">
+<header class="sticky top-0 z-20 border-b-5 border-ink bg-bg" transition:name="site-header" transition:animate="none">
   <nav class="nav" aria-label="Primary navigation">
     <a class="brand" href={withBase('/')} aria-label={SITE_NAME}>
       <BrandLogo />
@@ -63,14 +57,10 @@ const navMenuItems = [
         <a class="nav-icon-link" href={GITHUB_URL} aria-label="GitHub" target="_blank" rel="noopener">
           <Icon icon={getIcon('brand-github')} />
         </a>
-        <a class="nav-icon-link" href={LINKEDIN_URL} aria-label="LinkedIn" target="_blank" rel="noopener">
-          <Icon icon={getIcon('brand-linkedin')} />
-        </a>
         <a class="nav-icon-link" href={withBase('/rss.xml')} aria-label="RSS feed">
           <Icon icon={getIcon('rss')} />
         </a>
       </div>
-      <ThemePicker />
       <ThemeToggle />
     </div>
 

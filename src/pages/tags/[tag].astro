@@ -32,7 +32,7 @@ const { name, posts } = Astro.props;
 const slug = Astro.params.tag!;
 ---
 
-<Layout title={`#${name} — ${SITE_NAME}`} description={`Posts tagged "${name}".`} canonicalPath={`/tags/${slug}/`}>
+<Layout title={`#${name} - ${SITE_NAME}`} description={`Posts tagged "${name}".`} canonicalPath={`/tags/${slug}/`}>
   <main class="content-shell">
     <PageHero title={`# ${name}`}>
       <Lede>

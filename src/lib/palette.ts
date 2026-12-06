@@ -12,8 +12,6 @@ export const PALETTE_CONFIG = {
 
 type PaletteMode = 'light' | 'dark';
 export type PaletteFamily = 'neon' | 'autumn' | 'winter' | 'spring' | 'summer';
-export type ThemeChoice = 'auto' | PaletteFamily;
-export const THEME_CHOICES: ThemeChoice[] = ['auto', 'neon', 'autumn', 'winter', 'spring', 'summer'];
 
 type SeasonRange = { start: number; end: number };
 
@@ -42,22 +40,6 @@ function isInSeason(monthDay: number, season: SeasonRange): boolean {
     : monthDay >= season.start && monthDay <= season.end;
 }
 
-export function getStoredTheme(): ThemeChoice {
-  const storedTheme: string | null = localStorage.getItem(PALETTE_CONFIG.themeStorageKey);
-  const matchingChoice: ThemeChoice | undefined = THEME_CHOICES.find((choice: ThemeChoice) => choice === storedTheme);
-  if (matchingChoice) return matchingChoice;
-  if (storedTheme !== null) localStorage.removeItem(PALETTE_CONFIG.themeStorageKey);
-  return 'auto';
-}
-
-export function setStoredTheme(theme: ThemeChoice): void {
-  if (theme === 'auto') {
-    localStorage.removeItem(PALETTE_CONFIG.themeStorageKey);
-    return;
-  }
-  localStorage.setItem(PALETTE_CONFIG.themeStorageKey, theme);
-}
-
 function getDatePaletteFamily(): PaletteFamily {
   const today: Date = new Date();
   const monthDay: number = (today.getMonth() + 1) * 100 + today.getDate();
@@ -66,14 +48,10 @@ function getDatePaletteFamily(): PaletteFamily {
   return activeSeason ?? 'neon';
 }
 
-function getPaletteFamily(): PaletteFamily {
-  const storedTheme: ThemeChoice = getStoredTheme();
-  return storedTheme === 'auto' ? getDatePaletteFamily() : storedTheme;
-}
-
 export function applyPalette(): void {
   migrateLegacyPalette();
-  document.documentElement.setAttribute('data-palette', `${getPaletteFamily()}-${getMode()}`);
+  localStorage.removeItem(PALETTE_CONFIG.themeStorageKey);
+  document.documentElement.setAttribute('data-palette', `${getDatePaletteFamily()}-${getMode()}`);
 }
 
 export function initializePalette(): void {

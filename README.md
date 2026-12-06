@@ -51,7 +51,7 @@ pnpm test:e2e      # Playwright E2E and screenshot tests
 
 The site switches palettes by date. Every family has a light and a dark variant, defined in `src/styles/palettes.css`:
 
-- `neon-*`: not tied to a date, only available from the theme picker
+- `neon-*`: a fallback palette not tied to a date
 - `autumn-*`: used from Sept 22 to Dec 21
 - `winter-*`: used from Dec 22 to Mar 19
 - `spring-*`: used from Mar 20 to Jun 20
@@ -71,11 +71,11 @@ How it works:
 - The legacy `site-palette` value is migrated to `site-mode` and removed.
 - `initializePalette()` in `src/lib/palette.ts` sets `data-palette` on `<html>`. `Layout.astro` calls it from `<head>`, and `body` stays hidden until the attribute is set (visible when scripting is off) to avoid a flash of the wrong colors.
 - The theme toggle switches between light and dark within the active family.
-- The theme picker in the navbar (before the light/dark toggle) overrides the date: Automatic (follow the date, the default), Autumn, Winter, Spring, Summer (under a "Seasons" divider), or Neon (under an "Other" divider). The choice is stored in `localStorage` as `site-theme` (removed for Automatic), and the matching falling effect follows it.
+- The season always follows the visitor’s local date. Any previous `site-theme` selection is removed.
 
 Autumn, winter and spring each have a falling effect on the home page (`FallingLeaves`, `FallingSnow`, `FallingPetals`). Summer has two ambient effects instead: `HeatShimmer` (an SVG displacement filter that makes the page content shimmer) and `Sunlight` (a pulsing warm glow in the top-right corner). Every effect is shown only under its palettes and when `prefers-reduced-motion` allows it.
 
-To change the dates, edit `seasons` in `PALETTE_CONFIG` (`MMDD` numbers, inclusive; a range with `start` after `end` wraps the new year). To add a season, add it to `THEME_CHOICES` and the picker options in `src/components/header/ThemePicker.astro`, then add `[data-palette='<name>-light']` and `<name>-dark` blocks to `palettes.css`, add its name to `PaletteFamily`, and add its range to `seasons`.
+To change the dates, edit `seasons` in `PALETTE_CONFIG` (`MMDD` numbers, inclusive; a range with `start` after `end` wraps the new year). To add a season, add `[data-palette='<name>-light']` and `<name>-dark` blocks to `palettes.css`, add its name to `PaletteFamily`, and add its range to `seasons`.
 
 To preview a season, set it in the browser console, e.g. `document.documentElement.dataset.palette = 'autumn-dark'`.
 
@@ -141,7 +141,7 @@ This applies to `href`, `src`, and `fetch` URLs in `.astro` and `.ts` files. In 
 
 ## Customizing
 
-Site-wide values (site name, author name, description, job title, site URL, the GitHub and LinkedIn profile links, and the blog, tags, experience, and projects page descriptions) live in `src/lib/site.ts`. The header, footer, page titles, RSS feed, search, and structured data all read from it, and the letter in the header logo is the first character of `SITE_NAME`. Everything else to customize:
+Site-wide values (site name, author name, description, job title, site URL, the GitHub profile link, and the blog, tags, experience, and projects page descriptions) live in `src/lib/site.ts`. The header, footer, page titles, RSS feed, search, and structured data all read from it, and the letter in the header logo is the first character of `SITE_NAME`. Everything else to customize:
 
 - `src/components/header/index.astro` and `src/components/layout/Footer.astro`: navigation, header icons, footer
 - `src/pages/index.astro`: the home page heading and the intro card
