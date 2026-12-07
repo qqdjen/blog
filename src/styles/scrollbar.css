@@ -1,0 +1,65 @@
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-track:vertical {
+  border-left: 2px solid var(--border);
+}
+
+::-webkit-scrollbar-track:horizontal {
+  border-top: 2px solid var(--border);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border: 2px solid var(--border);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:vertical {
+  border-right: 0;
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+  border-bottom: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
+
+.article-prose pre::-webkit-scrollbar,
+.sl-markdown-content pre::-webkit-scrollbar,
+.book-sidebar-card::-webkit-scrollbar,
+.book-toc-column::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.article-prose pre::-webkit-scrollbar-track:horizontal,
+.sl-markdown-content pre::-webkit-scrollbar-track:horizontal {
+  border-top: 2px solid var(--border);
+  background: var(--bg);
+}
+
+.article-prose pre::-webkit-scrollbar-thumb:horizontal,
+.sl-markdown-content pre::-webkit-scrollbar-thumb:horizontal {
+  border: 0;
+  border-top: 2px solid var(--border);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--accent) var(--bg);
+    scrollbar-width: thin;
+  }
+}

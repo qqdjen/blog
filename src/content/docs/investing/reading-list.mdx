@@ -1,0 +1,87 @@
+---
+title: Reading List
+description: Essential books on investing, mental models, and quantitative markets — with EPUB downloads.
+sidebar:
+  order: 1
+---
+
+import BookCard from '@/components/book/BookCard.astro';
+import BookShelf from '@/components/book/BookShelf.astro';
+
+export const ebookDownloadBaseUrl = (
+  import.meta.env.PUBLIC_EBOOK_DOWNLOAD_BASE_URL || 'https://blog-ebook-downloads.quinwu-me.workers.dev'
+).replace(/\/+$/, '');
+
+A curated shelf of books on value investing, mental models, and quantitative markets. Click any edition badge below a cover to download the EPUB directly.
+
+## Classics & Biographies
+
+<BookShelf>
+  <BookCard
+    title="The Snowball"
+    subtitle="雪球：巴菲特传"
+    author="Alice Schroeder"
+    year="2008"
+    cover="/assets/books/covers/the-snowball.jpg"
+    downloads={[
+      {
+        label: '中文',
+        href: `${ebookDownloadBaseUrl}/the-snowball-zh.epub`,
+        filename: '雪球-巴菲特传.epub',
+        size: '20.6 MB',
+      },
+      {
+        label: 'EN',
+        href: `${ebookDownloadBaseUrl}/the-snowball-en.epub`,
+        filename: 'The-Snowball-Alice-Schroeder.epub',
+        size: '7.1 MB',
+      },
+    ]}
+  />
+
+<BookCard
+  title="Poor Charlie's Almanack"
+  subtitle="穷查理宝典"
+  author="Charles T. Munger"
+  year="2005"
+  cover="/assets/books/covers/poor-charlies-almanack.jpg"
+  coverFit="contain"
+  coverBg="#1c43b8"
+  downloads={[
+    {
+      label: '中文',
+      href: `${ebookDownloadBaseUrl}/poor-charlies-almanack-zh.epub`,
+      filename: '穷查理宝典.epub',
+      size: '3.7 MB',
+    },
+    {
+      label: 'EN',
+      href: `${ebookDownloadBaseUrl}/poor-charlies-almanack-en.epub`,
+      filename: 'Poor-Charlies-Almanack-Charles-Munger.epub',
+      size: '1.3 MB',
+    },
+  ]}
+/>
+
+  <BookCard
+    title="The Man Who Solved the Market"
+    subtitle="征服市场的人：西蒙斯传"
+    author="Gregory Zuckerman"
+    year="2019"
+    cover="/assets/books/covers/the-man-who-solved-the-market.jpg"
+    downloads={[
+      {
+        label: '中文',
+        href: `${ebookDownloadBaseUrl}/the-man-who-solved-the-market-zh.epub`,
+        filename: '征服市场的人-西蒙斯传.epub',
+        size: '4.6 MB',
+      },
+      {
+        label: 'EN',
+        href: `${ebookDownloadBaseUrl}/the-man-who-solved-the-market-en.epub`,
+        filename: 'The-Man-Who-Solved-the-Market-Gregory-Zuckerman.epub',
+        size: '7.3 MB',
+      },
+    ]}
+  />
+</BookShelf>

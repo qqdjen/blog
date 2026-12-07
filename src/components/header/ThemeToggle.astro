@@ -1,0 +1,63 @@
+---
+import Icon from '@/components/common/Icon.astro';
+import { getIcon } from '@/lib/icons';
+---
+
+<button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">
+  <Icon icon={getIcon('sun')} class="theme-toggle-sun" />
+  <Icon icon={getIcon('moon')} class="theme-toggle-moon" />
+</button>
+
+<script>
+  import { applyPalette, PALETTE_CONFIG } from '@/lib/palette';
+
+  let toggleController: AbortController | undefined;
+
+  function getCurrentPalette(): string {
+    return document.documentElement.getAttribute('data-palette') ?? '';
+  }
+
+  function getNextMode(): 'light' | 'dark' {
+    return getCurrentPalette().endsWith('-dark') ? 'light' : 'dark';
+  }
+
+  function togglePalette(): void {
+    const nextMode: 'light' | 'dark' = getNextMode();
+    localStorage.setItem(PALETTE_CONFIG.modeStorageKey, nextMode);
+    applyPalette();
+  }
+
+  function initThemeToggle(): void {
+    toggleController?.abort();
+    toggleController = new AbortController();
+    const toggleButton = document.getElementById('theme-toggle');
+    toggleButton?.addEventListener('click', togglePalette, { signal: toggleController.signal });
+  }
+
+  document.addEventListener('astro:page-load', initThemeToggle);
+</script>
+
+<style>
+  @reference "@/styles/global.css";
+
+  .theme-toggle {
+    @apply inline-flex size-[2.15rem] cursor-pointer items-center justify-center rounded-none border-2 border-border bg-bg-elevated text-ink;
+    @apply shadow-[3px_3px_0_0_var(--shadow)] transition-[translate,box-shadow,background-color,color] duration-120 ease-[ease];
+  }
+
+  .theme-toggle:hover {
+    @apply translate-x-[1px] translate-y-[1px] bg-accent text-accent-ink shadow-[2px_2px_0_0_var(--shadow)];
+  }
+
+  .theme-toggle-moon {
+    display: none;
+  }
+
+  :global([data-palette$='-dark']) .theme-toggle-sun {
+    display: none;
+  }
+
+  :global([data-palette$='-dark']) .theme-toggle-moon {
+    display: block;
+  }
+</style>

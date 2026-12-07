@@ -1,0 +1,61 @@
+Uploading Ebooks
+================
+
+Set up the R2 bucket
+--------------------
+
+1. In the Cloudflare dashboard, open Storage & databases > R2 Object Storage.
+   If the bucket already exists, select blog-ebooks and go to step 3.
+2. Click Create a bucket. Enter blog-ebooks as the bucket name, leave Location
+   on Automatic, select Standard storage, and create the bucket.
+3. Open blog-ebooks > Settings. Keep Public Development URL disabled. If it is
+   enabled, click Disable and confirm by entering disallow. Under Custom
+   Domains, disable public access for any domain attached to this bucket.
+
+The bucket stays private. Visitors download files through the Worker below.
+
+Set up the download Worker
+--------------------------
+
+1. In Compute > Workers plans, confirm the account is on Workers Free.
+2. Open Workers & Pages. If the Worker already exists, select
+   blog-ebook-downloads. To create it, select Create application, choose the
+   Hello World Worker template, name it blog-ebook-downloads, and deploy it.
+3. In Settings > Bindings, select Production and click Add a binding. Choose
+   R2 bucket, set the variable name to EBOOKS, select blog-ebooks, and save.
+4. Click Edit code. Replace the editor contents with the JavaScript from
+   workers/ebook-downloads/index.js and click Deploy.
+5. Under Domains, confirm the workers.dev address is enabled and copy its
+   hostname. Leave Cloudflare Access off for public downloads so readers can
+   download without signing in.
+
+If the public download URL changes, set PUBLIC_EBOOK_DOWNLOAD_BASE_URL to the
+new base URL when building the site.
+
+Upload from the Cloudflare dashboard
+------------------------------------
+
+Store EPUB and PDF files at the root of the blog-ebooks bucket in Cloudflare R2.
+Use short filenames such as some-book-en.epub. To update a file and keep
+its download link, upload the new version with the same filename.
+
+Open R2 Object Storage, select blog-ebooks, click Upload, and drag in the file.
+Once the upload completes, replace <worker-host> with the hostname from the
+Worker's Domains page and replace the example filename with the actual file
+name. Open the resulting URL in a private browser window.
+
+  https://<worker-host>/some-book-en.epub
+
+Use %20 for spaces in the URL. New files are available as soon as they finish
+uploading. To show a new book or language edition on the blog, edit
+src/content/docs/investing/reading-list.mdx. Store cover images in
+public/assets/books/covers/.
+
+Verify a download
+-----------------
+
+You can also check the link from a terminal. A working download returns
+HTTP 200 with Content-Disposition: attachment. The bare Worker URL returns
+404 by design. Append the exact filename from R2 to test a download.
+
+  curl -fI 'https://<worker-host>/some-book-en.epub'

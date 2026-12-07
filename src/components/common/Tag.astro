@@ -1,0 +1,29 @@
+---
+interface Props {
+  href: string;
+  size?: 'sm' | 'lg';
+}
+
+const { href, size = 'sm' } = Astro.props;
+---
+
+<a
+  class:list={['tag', size === 'lg' ? 'px-3 py-[0.3rem] text-[0.84rem]' : 'px-[0.55rem] py-[0.18rem] text-[0.74rem]']}
+  href={href}
+>
+  <slot />
+</a>
+
+<style>
+  @reference "@/styles/global.css";
+
+  .tag {
+    @apply inline-flex items-center gap-[0.35rem] rounded-none border-2 border-border bg-bg text-ink;
+    @apply font-mono leading-[1.35] font-bold shadow-[2px_2px_0_0_var(--shadow)];
+    @apply transition-[translate,box-shadow,background-color,color] duration-120 ease-[ease];
+  }
+
+  .tag:hover {
+    @apply translate-x-[1px] translate-y-[1px] bg-accent text-accent-ink shadow-[1px_1px_0_0_var(--shadow)];
+  }
+</style>

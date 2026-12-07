@@ -1,0 +1,280 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '@/components/layout/Layout.astro';
+import Button from '@/components/common/Button.astro';
+import Icon from '@/components/common/Icon.astro';
+import Tag from '@/components/common/Tag.astro';
+import { getIcon } from '@/lib/icons';
+import { formatPostDate, postSlug } from '@/lib/posts';
+import { slugifyTag } from '@/lib/tags';
+import { withBase } from '@/lib/paths';
+import { AUTHOR_NAME, SITE_NAME } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts
+    .filter((post) => !post.data.draft)
+    .map((post) => {
+      const slug = postSlug(post);
+      return {
+        params: { slug },
+        props: { post, slug },
+      };
+    });
+}
+
+const { post, slug } = Astro.props;
+const { Content, headings } = await render(post);
+const sectionHeadings = headings.filter((heading) => heading.depth === 2);
+const tags = post.data.tags.filter((tag) => slugifyTag(tag) !== '');
+
+const postSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  url: new URL(withBase(`/blog/${slug}/`), Astro.site).toString(),
+  author: {
+    '@type': 'Person',
+    name: AUTHOR_NAME,
+    url: new URL(withBase('/'), Astro.site).toString(),
+  },
+}).replace(/</g, '\\u003c');
+---
+
+<Layout
+  title={`${post.data.title} - ${SITE_NAME}`}
+  description={post.data.description}
+  canonicalPath={`/blog/${slug}/`}
+  ogType="article"
+>
+  <script type="application/ld+json" is:inline set:html={postSchema}></script>
+  <main class="content-shell">
+    <div class="article-shell">
+      <div class="article-back-rail">
+        <Button href={withBase('/blog/')} variant="secondary" size="sm">
+          <Icon icon={getIcon('arrow-left')} />
+          All posts
+        </Button>
+      </div>
+
+      <article class="article-sheet">
+        <header class="article-header">
+          <p class="post-meta">
+            <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+          </p>
+          <h1 class="article-title">{post.data.title}</h1>
+          <p class="article-description">{post.data.description}</p>
+          {tags.length > 0 && (
+            <p class="mt-4 flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <Tag href={withBase(`/tags/${slugifyTag(tag)}/`)}>#{tag}</Tag>
+              ))}
+            </p>
+          )}
+        </header>
+        <div class="article-prose">
+          <Content />
+        </div>
+      </article>
+
+      <aside class="article-toc-rail" aria-label="Article sections">
+        {sectionHeadings.length > 0 && (
+          <nav class="article-toc-card">
+            <h2 class="article-toc-heading">On this page</h2>
+            <div class="grid gap-1">
+              {sectionHeadings.map((heading) => (
+                <a href={`#${heading.slug}`} data-heading-link={heading.slug}>
+                  {heading.text}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    let tocObserver: IntersectionObserver | undefined;
+
+    function initToc() {
+      tocObserver?.disconnect();
+      const headings = Array.from(document.querySelectorAll('.article-prose h2[id]'));
+      const links = new Map(
+        Array.from(document.querySelectorAll('[data-heading-link]')).map((link) => [
+          link.getAttribute('data-heading-link'),
+          link,
+        ]),
+      );
+      if (headings.length === 0 || links.size === 0) return;
+
+      function setActive(id: string) {
+        for (const link of links.values()) link.removeAttribute('aria-current');
+        links.get(id)?.setAttribute('aria-current', 'true');
+      }
+
+      setActive(headings[0].id);
+      tocObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+          if (visible?.target instanceof HTMLElement) setActive(visible.target.id);
+        },
+        { rootMargin: '-18% 0px -68% 0px', threshold: 0 },
+      );
+      for (const heading of headings) tocObserver.observe(heading);
+    }
+
+    initToc();
+    document.addEventListener('astro:page-load', initToc);
+  </script>
+</Layout>
+
+<style>
+  @reference "@/styles/global.css";
+
+  .article-shell {
+    width: 100%;
+    max-width: var(--site-max);
+    margin-inline: auto;
+    padding: 2rem var(--gutter) 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .article-sheet {
+    width: 100%;
+    max-width: var(--prose-max);
+    margin-inline: auto;
+    min-width: 0;
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--nb-shadow-lg);
+    padding: clamp(1.4rem, 3.5vw, 2.75rem);
+  }
+
+  .article-back-rail {
+    width: 100%;
+    max-width: var(--prose-max);
+    margin-inline: auto;
+  }
+
+  .article-toc-rail {
+    display: none;
+  }
+
+  /* Wide desktop: symmetric 3-column grid keeping the article dead-center */
+  @media (min-width: 72rem) {
+    .article-shell {
+      padding-top: 2.5rem;
+      grid-template-columns: 200px minmax(0, 1fr) 200px;
+      gap: 2rem;
+    }
+
+    .article-back-rail {
+      position: sticky;
+      top: 5.5rem;
+      max-width: none;
+      margin-inline: 0;
+    }
+
+    .article-sheet {
+      justify-self: center;
+      margin-inline: 0;
+    }
+
+    .article-toc-rail {
+      display: block;
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .article-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.75rem;
+    border-bottom: var(--nb-border-strong) solid var(--border);
+  }
+
+  .post-meta {
+    margin: 0 0 0.85rem;
+    display: inline-block;
+    border: var(--nb-border-w) solid var(--border);
+    background: var(--bg);
+    padding: 0.2rem 0.6rem;
+    box-shadow: var(--nb-shadow-xs);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .article-title {
+    margin: 0;
+    font-family: var(--heading);
+    font-size: clamp(2rem, 4vw, 2.95rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .article-description {
+    margin: 1rem 0 0;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .article-toc-card {
+    padding: 1rem 0.95rem;
+    border: var(--nb-border-w) solid var(--border);
+    border-radius: var(--nb-radius);
+    background: var(--bg-elevated);
+    box-shadow: var(--nb-shadow-sm);
+  }
+
+  .article-toc-heading {
+    margin: 0 0 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: var(--nb-border-w) solid var(--border);
+    font-family: var(--heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .article-toc-card a {
+    display: block;
+    padding: 0.3rem 0.55rem;
+    border-left: 3px solid transparent;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--muted);
+    transition:
+      border-color 120ms ease,
+      color 120ms ease,
+      background-color 120ms ease;
+  }
+
+  .article-toc-card a:hover {
+    color: var(--ink);
+  }
+
+  .article-toc-card a[aria-current='true'] {
+    border-left-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { withBase } from '@/lib/paths';
+import '@/styles/global.css';
+---
+
+<link rel="preload" href={withBase('/assets/inter.woff2')} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={withBase('/assets/space-grotesk.woff2')} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={withBase('/assets/jetbrains-mono.woff2')} as="font" type="font/woff2" crossorigin />
+<script is:inline>
+  (() => {
+    const modeKey = 'site-mode';
+    const legacyKey = 'site-palette';
+    const legacy = localStorage.getItem(legacyKey);
+    if (legacy !== null) {
+      localStorage.removeItem(legacyKey);
+      const legacyMode = legacy.split('-').pop() || '';
+      if ((legacyMode === 'light' || legacyMode === 'dark') && localStorage.getItem(modeKey) === null) {
+        localStorage.setItem(modeKey, legacyMode);
+      }
+    }
+    localStorage.removeItem('site-theme');
+    const stored = localStorage.getItem(modeKey);
+    const mode =
+      stored === 'light' || stored === 'dark'
+        ? stored
+        : window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+    if (stored !== null && stored !== 'light' && stored !== 'dark') {
+      localStorage.removeItem(modeKey);
+    }
+    const now = new Date();
+    const md = (now.getMonth() + 1) * 100 + now.getDate();
+    const family =
+      md >= 922 && md <= 1221
+        ? 'autumn'
+        : md >= 1222 || md <= 319
+          ? 'winter'
+          : md >= 320 && md <= 620
+            ? 'spring'
+            : md >= 621 && md <= 921
+              ? 'summer'
+              : 'neon';
+    const root = document.documentElement;
+    root.dataset.palette = `${family}-${mode}`;
+    if (root.hasAttribute('data-theme')) root.dataset.theme = mode;
+  })();
+</script>
+<script>
+  import { initializePalette } from '@/lib/palette';
+
+  initializePalette();
+</script>
+<ClientRouter />

@@ -1,0 +1,12 @@
+{
+  "name": "blog-ebook-downloads",
+  "main": "index.js",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "r2_buckets": [
+    {
+      "binding": "EBOOKS",
+      "bucket_name": "blog-ebooks",
+    },
+  ],
+}

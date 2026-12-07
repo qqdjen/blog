@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '@/components/layout/Layout.astro';
+import Button from '@/components/common/Button.astro';
+import Icon from '@/components/common/Icon.astro';
+import Lede from '@/components/common/Lede.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import PostCard from '@/components/posts/PostCard.astro';
+import { getIcon } from '@/lib/icons';
+import { withBase } from '@/lib/paths';
+import { BLOG_DESCRIPTION, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<Layout title=`Blog - ${SITE_NAME}` description={SITE_DESCRIPTION} canonicalPath="/blog/">
+  <main class="content-shell">
+    <PageHero title="Blog" hideTitle>
+      <Lede>{BLOG_DESCRIPTION}</Lede>
+      <div class="mt-2">
+        <Button href={withBase('/tags/')} variant="secondary" size="sm">
+          Browse by tag
+          <Icon icon={getIcon('arrow-right')} />
+        </Button>
+      </div>
+    </PageHero>
+
+    <section class="section" aria-label="Blog posts">
+      {posts.length === 0 ? (
+        <p class="text-muted">No posts yet, check back soon.</p>
+      ) : (
+        <div class="grid gap-8">
+          {posts.map((post, index) => (
+            <PostCard post={post} latest={index === 0} />
+          ))}
+        </div>
+      )}
+    </section>
+  </main>
+</Layout>
